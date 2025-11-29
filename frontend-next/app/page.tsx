@@ -66,7 +66,7 @@ export default function LandingPage() {
                 Fields
               </Link>
               <Link href="/crop-rotation" className="text-slate-300 hover:text-white transition-colors">
-                Rotation
+                Crop Rotation
               </Link>
             </div>
           </div>
