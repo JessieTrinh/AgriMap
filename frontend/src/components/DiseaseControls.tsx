@@ -54,11 +54,11 @@ const DiseaseControls: React.FC<DiseaseControlsProps & WeatherControlsProps> = (
         return (
           <Button
             key={disease.id}
-            variant={isSelected ? 'default' : 'ghost'}
+            variant="ghost"
             size="lg"
             onClick={() => onToggleDisease(disease.id)}
-            className={`flex items-center gap-2 font-medium shadow-md transition-all hover:scale-105 ${
-              isSelected ? `bg-gradient-to-r ${gradientClass} text-white` : ''
+            className={`flex items-center gap-2 font-medium shadow-md transition-all hover:scale-105 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 text-white hover:bg-gray-400/40 ${
+              isSelected ? 'bg-gray-600/50 border-gray-300/70' : ''
             }`}
           >
             {disease.icon}
@@ -73,11 +73,11 @@ const DiseaseControls: React.FC<DiseaseControlsProps & WeatherControlsProps> = (
         return (
           <Button
             key={w.id}
-            variant={isSelected ? 'default' : 'ghost'}
+            variant="ghost"
             size="lg"
             onClick={() => onToggleWeather(w.id)}
-            className={`flex items-center gap-2 font-medium shadow-md transition-all hover:scale-105 ${
-              isSelected ? 'bg-gradient-to-r from-indigo-500 to-pink-500 text-white' : ''
+            className={`flex items-center gap-2 font-medium shadow-md transition-all hover:scale-105 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 text-white hover:bg-gray-400/40 ${
+              isSelected ? 'bg-gray-600/50 border-gray-300/70' : ''
             }`}
           >
             {w.icon}
