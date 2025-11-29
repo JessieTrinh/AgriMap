@@ -575,14 +575,14 @@ export default function CropRotationPage() {
             <Button 
               variant="outline" 
               onClick={() => setShowResources(true)}
-              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+              className="border-slate-600 text-slate-300 hover:bg-slate-700 hover:border-slate-500 transition-all duration-300 hover:scale-105 shadow-md hover:shadow-lg"
             >
               📚 Guide
             </Button>
             <Button 
               variant="outline" 
               onClick={() => setShowMethodology(true)}
-              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+              className="border-slate-600 text-slate-300 hover:bg-slate-700 hover:border-slate-500 transition-all duration-300 hover:scale-105 shadow-md hover:shadow-lg"
             >
               ℹ️ Info
             </Button>
@@ -592,7 +592,7 @@ export default function CropRotationPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Rotation Health Score - Main Feature */}
           <div className="lg:col-span-1">
-            <Card className="bg-gray-500/30 backdrop-blur-sm border border-gray-400/50">
+            <Card className="bg-gradient-to-br from-gray-500/40 to-gray-600/40 backdrop-blur-sm border border-gray-400/60 hover:border-gray-300/80 transition-all duration-300 hover:shadow-xl hover:shadow-blue-900/20 hover:scale-105">
               <CardHeader className="text-center">
                 <CardTitle className="text-white flex items-center justify-center gap-2">
                   {getHealthScoreIcon(rotationData.rotation_health_score)}
@@ -600,13 +600,13 @@ export default function CropRotationPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-center">
-                <div className={`text-6xl font-bold mb-2 ${getHealthScoreColor(rotationData.rotation_health_score)}`}>
+                <div className={`text-6xl font-bold mb-4 ${getHealthScoreColor(rotationData.rotation_health_score)} drop-shadow-lg`}>
                   {rotationData.rotation_health_score}
                   <span className="text-2xl text-slate-400">/10</span>
                 </div>
                 <div className="space-y-2">
                   {rotationData.insights.map((insight, idx) => (
-                    <p key={idx} className="text-sm text-gray-200 bg-slate-700/50 rounded p-2">
+                    <p key={idx} className="text-sm text-gray-200 bg-slate-700/60 rounded-lg p-3 border border-slate-600/30 hover:bg-slate-700/80 transition-colors">
                       {insight}
                     </p>
                   ))}
@@ -617,7 +617,7 @@ export default function CropRotationPage() {
 
           {/* Crop History Table */}
           <div className="lg:col-span-2">
-            <Card className="bg-gray-500/30 backdrop-blur-sm border border-gray-400/50">
+            <Card className="bg-gradient-to-br from-gray-500/40 to-gray-600/40 backdrop-blur-sm border border-gray-400/60 hover:border-gray-300/80 transition-all duration-300 hover:shadow-xl hover:shadow-blue-900/20">
               <CardHeader>
                 <CardTitle className="text-white flex items-center justify-between">
                   History
@@ -625,7 +625,7 @@ export default function CropRotationPage() {
                     onClick={addNewYear}
                     size="sm"
                     disabled={isProcessing}
-                    className="bg-green-600 hover:bg-green-700 text-white disabled:opacity-50"
+                    className="bg-green-600 hover:bg-green-700 text-white disabled:opacity-50 hover:scale-105 transition-transform duration-200 shadow-md hover:shadow-lg"
                   >
                     {isProcessing ? (
                       <Activity className="w-4 h-4 animate-spin" />
@@ -641,8 +641,8 @@ export default function CropRotationPage() {
               <CardContent>
                 <div className="space-y-3">
                   {history.sort((a, b) => b.year - a.year).map((entry) => (
-                    <div key={entry.id} className="flex items-center gap-4 bg-slate-700/30 rounded-lg p-3">
-                      <div className="text-white font-semibold w-16">
+                    <div key={entry.id} className="group flex items-center gap-4 bg-gradient-to-r from-slate-700/40 to-slate-800/40 rounded-xl p-4 border border-slate-600/30 hover:border-slate-500/60 hover:shadow-lg hover:shadow-slate-900/20 transition-all duration-300 ease-out hover:scale-[1.02]">
+                      <div className="text-white font-bold text-lg w-20 bg-slate-600/50 rounded-lg px-3 py-2 text-center group-hover:bg-slate-500/60 transition-colors">
                         {entry.year}
                       </div>
                       <div className="flex-1">
@@ -650,7 +650,7 @@ export default function CropRotationPage() {
                           value={entry.crop_type}
                           onValueChange={(value) => updateCrop(entry.id, value)}
                         >
-                          <SelectTrigger className="bg-slate-600/50 border-slate-500 text-white">
+                          <SelectTrigger className="bg-slate-600/50 border-slate-500 text-white hover:bg-slate-600/70 hover:border-slate-400 transition-all duration-200 group-hover:shadow-md">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -667,7 +667,7 @@ export default function CropRotationPage() {
                         variant="destructive"
                         size="sm"
                         disabled={isProcessing}
-                        className="disabled:opacity-50"
+                        className="disabled:opacity-50 hover:scale-105 transition-transform duration-200"
                       >
                         {isProcessing ? (
                           <Activity className="w-4 h-4 animate-spin" />
@@ -685,9 +685,9 @@ export default function CropRotationPage() {
 
         {/* Recommended Crops */}
         <div className="mt-8">
-          <Card className="bg-gray-500/30 backdrop-blur-sm border border-gray-400/50">
+          <Card className="bg-gradient-to-br from-gray-500/40 to-gray-600/40 backdrop-blur-sm border border-gray-400/60 hover:border-gray-300/80 transition-all duration-300 hover:shadow-xl hover:shadow-blue-900/20">
             <CardHeader>
-              <CardTitle className="text-white">Recommendations</CardTitle>
+              <CardTitle className="text-white text-2xl">Recommendations</CardTitle>
               <p className="text-gray-300">Next year options</p>
             </CardHeader>
             <CardContent>
@@ -695,41 +695,52 @@ export default function CropRotationPage() {
                 {rotationData.recommendations.map((rec, idx) => (
                   <div 
                     key={idx} 
-                    className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50 hover:bg-slate-700/50 cursor-pointer transition-all"
+                    className="group bg-gradient-to-br from-slate-700/40 to-slate-800/60 rounded-xl p-5 border border-slate-600/30 hover:border-slate-500/60 cursor-pointer transition-all duration-300 ease-out hover:scale-105 hover:shadow-xl hover:shadow-blue-900/20 backdrop-blur-sm"
                     onClick={() => setSelectedCropDetails(rec)}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-semibold text-white">{rec.crop}</h3>
-                      <Badge className={getRiskBadgeColor(rec.risk_color)}>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="font-bold text-white text-lg group-hover:text-blue-100 transition-colors">{rec.crop}</h3>
+                      <Badge className={`${getRiskBadgeColor(rec.risk_color)} group-hover:scale-105 transition-transform`}>
                         {rec.risk}
                       </Badge>
                     </div>
-                    <div className="mb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="text-2xl font-bold text-white">{Math.min(rec.score, 100)}</div>
+                    <div className="mb-4">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="text-3xl font-bold text-white group-hover:text-blue-100 transition-colors">{Math.min(rec.score, 100)}</div>
                         {rec.score > 100 && (
-                          <Badge className="bg-green-100 text-green-800 text-xs">
+                          <Badge className="bg-green-100 text-green-800 text-xs animate-pulse">
                             MAX
                           </Badge>
                         )}
                       </div>
-                      <div className="text-sm text-gray-400">Score</div>
+                      <div className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">Score</div>
                     </div>
-                    <div className="w-full bg-slate-600 rounded-full h-2 mb-2">
+                    <div className="w-full bg-slate-600/70 rounded-full h-3 mb-3 overflow-hidden">
                       <div 
-                        className={`h-2 rounded-full transition-all duration-300 ${
-                          rec.score >= 80 ? 'bg-green-500' : 
-                          rec.score >= 60 ? 'bg-yellow-500' : 'bg-red-500'
+                        className={`h-3 rounded-full transition-all duration-500 ease-out group-hover:shadow-lg ${
+                          rec.score >= 80 ? 'bg-gradient-to-r from-green-400 to-green-500 group-hover:from-green-300 group-hover:to-green-400' : 
+                          rec.score >= 60 ? 'bg-gradient-to-r from-yellow-400 to-yellow-500 group-hover:from-yellow-300 group-hover:to-yellow-400' : 
+                          'bg-gradient-to-r from-red-400 to-red-500 group-hover:from-red-300 group-hover:to-red-400'
                         }`}
                         style={{ width: `${Math.min(rec.score, 100)}%` }}
                       />
                     </div>
-                    <div className="text-xs text-gray-400 mb-2">
-                      {rec.score >= 80 ? '✅ Recommended' :
-                       rec.score >= 60 ? '⚠️ Caution' : '❌ Avoid'}
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-medium">
+                        <span className={`px-2 py-1 rounded-full ${
+                          rec.score >= 80 ? 'bg-green-900/50 text-green-300' :
+                          rec.score >= 60 ? 'bg-yellow-900/50 text-yellow-300' : 'bg-red-900/50 text-red-300'
+                        }`}>
+                          {rec.score >= 80 ? '✅ Recommended' :
+                           rec.score >= 60 ? '⚠️ Caution' : '❌ Avoid'}
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-xs text-blue-300 hover:text-blue-200">
-                      Details →
+                    <div className="text-xs text-blue-400/80 group-hover:text-blue-300 mt-3 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                      <span className="mr-1">Click for details</span>
+                      <svg className="w-3 h-3 transform group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
                     </div>
                   </div>
                 ))}
@@ -740,10 +751,10 @@ export default function CropRotationPage() {
 
         {/* Action Buttons */}
         <div className="mt-8 flex gap-4 justify-center">
-          <Button className="bg-green-600 hover:bg-green-700 text-white px-8 py-3">
+          <Button className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
             💾 Save
           </Button>
-          <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700 px-8 py-3">
+          <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700 px-8 py-3 hover:border-slate-500 transition-all duration-300 hover:scale-105 shadow-md hover:shadow-lg">
             📄 Export
           </Button>
         </div>
