@@ -32,7 +32,7 @@ export default function MapPage() {
           <UserMenu />
         </div>
       </div> */}
-      <DiseaseMap selectedDiseases={selectedDiseases} selectedWeather={selectedWeather} />
+      <DiseaseMap />
       <DiseaseControls
         selectedDiseases={selectedDiseases}
         onToggleDisease={handleToggleDisease}

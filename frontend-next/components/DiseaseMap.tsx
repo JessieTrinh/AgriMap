@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { Search } from 'lucide-react';
+import MapboxDraw from '@mapbox/mapbox-gl-draw';
+import '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css';
+import { Search, Edit3, Save, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 
 // Debounce hook
 function useDebounce<T>(value: T, delay: number): T {
@@ -26,6 +29,7 @@ function useDebounce<T>(value: T, delay: number): T {
 const DiseaseMap: React.FC = () => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
+  const draw = useRef<MapboxDraw | null>(null);
   const initialToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
   const [mapboxToken] = useState<string>(initialToken);
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,6 +37,23 @@ const DiseaseMap: React.FC = () => {
   const [isSearching, setIsSearching] = useState(false);
   const searchMarker = useRef<mapboxgl.Marker | null>(null);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
+  
+  // Drawing states
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [drawnPolygon, setDrawnPolygon] = useState<any>(null);
+  const [fieldName, setFieldName] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const { user } = useAuth();
+
+  const handleDrawCreate = useCallback((e: any) => {
+    const feature = e.features[0];
+    setDrawnPolygon(feature);
+  }, []);
+
+  const handleDrawUpdate = useCallback((e: any) => {
+    const feature = e.features[0];
+    setDrawnPolygon(feature);
+  }, []);
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -51,6 +72,49 @@ const DiseaseMap: React.FC = () => {
 
     map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
+    // Initialize Mapbox Draw
+    draw.current = new MapboxDraw({
+      displayControlsDefault: false,
+      controls: {},
+      styles: [
+        // Polygon fill
+        {
+          'id': 'gl-draw-polygon-fill',
+          'type': 'fill',
+          'filter': ['all', ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']],
+          'paint': {
+            'fill-color': '#3b82f6',
+            'fill-opacity': 0.2
+          }
+        },
+        // Polygon outline
+        {
+          'id': 'gl-draw-polygon-stroke-active',
+          'type': 'line',
+          'filter': ['all', ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']],
+          'paint': {
+            'line-color': '#3b82f6',
+            'line-width': 3
+          }
+        },
+        // Vertex points
+        {
+          'id': 'gl-draw-polygon-and-line-vertex-active',
+          'type': 'circle',
+          'filter': ['all', ['==', 'meta', 'vertex'], ['==', '$type', 'Point']],
+          'paint': {
+            'circle-radius': 6,
+            'circle-color': '#3b82f6'
+          }
+        }
+      ]
+    });
+    map.current.addControl(draw.current);
+
+    // Handle draw events
+    map.current.on('draw.create', handleDrawCreate);
+    map.current.on('draw.update', handleDrawUpdate);
+
     map.current.on('load', () => {
       // Add simple placeholder layers (disease heat + NDVI tile placeholder)
       const diseaseData = { type: 'FeatureCollection' as const, features: [] };
@@ -64,10 +128,174 @@ const DiseaseMap: React.FC = () => {
     });
 
     return () => { 
+      if (map.current) {
+        map.current.off('draw.create', handleDrawCreate);
+        map.current.off('draw.update', handleDrawUpdate);
+      }
       searchMarker.current?.remove();
       map.current?.remove(); 
     };
-  }, [mapboxToken]);
+  }, [mapboxToken, handleDrawCreate, handleDrawUpdate]);
+
+  const startDrawing = () => {
+    if (!user) {
+      alert('Please log in to draw field boundaries');
+      return;
+    }
+    if (draw.current) {
+      draw.current.changeMode('draw_polygon');
+      setIsDrawing(true);
+      setDrawnPolygon(null);
+      setFieldName('');
+    }
+  };
+
+  const cancelDrawing = () => {
+    if (draw.current) {
+      draw.current.deleteAll();
+      draw.current.changeMode('simple_select');
+    }
+    setIsDrawing(false);
+    setDrawnPolygon(null);
+    setFieldName('');
+  };
+
+  const saveField = async () => {
+    if (!drawnPolygon || !fieldName.trim()) {
+      alert('Please draw a field boundary and enter a name');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        alert('Please log in to save fields');
+        return;
+      }
+
+      const response = await fetch('http://localhost:8000/api/fields/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: fieldName,
+          polygon: drawnPolygon.geometry
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to save field');
+      }
+
+      const savedField = await response.json();
+      alert(`Field "${fieldName}" saved successfully!`);
+      
+      // Reset drawing state
+      cancelDrawing();
+      
+      // Optionally reload fields to display them on the map
+      loadUserFields();
+    } catch (error) {
+      console.error('Error saving field:', error);
+      alert(error instanceof Error ? error.message : 'Failed to save field');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const loadUserFields = async () => {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) return;
+
+      const response = await fetch('http://localhost:8000/api/fields/', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        
+        // Add user's fields to the map
+        if (map.current && data.features) {
+          if (map.current.getSource('user-fields')) {
+            (map.current.getSource('user-fields') as mapboxgl.GeoJSONSource).setData(data);
+          } else {
+            map.current.addSource('user-fields', {
+              type: 'geojson',
+              data: data
+            });
+
+            map.current.addLayer({
+              id: 'user-fields-fill',
+              type: 'fill',
+              source: 'user-fields',
+              paint: {
+                'fill-color': '#10b981',
+                'fill-opacity': 0.3
+              }
+            });
+
+            map.current.addLayer({
+              id: 'user-fields-outline',
+              type: 'line',
+              source: 'user-fields',
+              paint: {
+                'line-color': '#10b981',
+                'line-width': 2
+              }
+            });
+
+            // Add click handler to show field info
+            map.current.on('click', 'user-fields-fill', (e) => {
+              if (e.features && e.features.length > 0) {
+                const feature = e.features[0];
+                const props = feature.properties;
+                new mapboxgl.Popup()
+                  .setLngLat(e.lngLat)
+                  .setHTML(`
+                    <div class="p-2">
+                      <h3 class="font-semibold">${props?.name || 'Field'}</h3>
+                      <p class="text-sm text-gray-600">Size: ${props?.size_ha?.toFixed(2) || 'N/A'} ha</p>
+                    </div>
+                  `)
+                  .addTo(map.current!);
+              }
+            });
+
+            // Change cursor on hover
+            map.current.on('mouseenter', 'user-fields-fill', () => {
+              if (map.current) map.current.getCanvas().style.cursor = 'pointer';
+            });
+            map.current.on('mouseleave', 'user-fields-fill', () => {
+              if (map.current) map.current.getCanvas().style.cursor = '';
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error loading fields:', error);
+    }
+  };
+
+  // Load user fields when component mounts and user is logged in
+  useEffect(() => {
+    if (user && map.current) {
+      const checkMapLoaded = () => {
+        if (map.current?.loaded()) {
+          loadUserFields();
+        } else {
+          map.current?.once('load', loadUserFields);
+        }
+      };
+      checkMapLoaded();
+    }
+  }, [user]);
 
   // Auto-search when user types (debounced)
   useEffect(() => {
@@ -136,6 +364,80 @@ const DiseaseMap: React.FC = () => {
   return (
     <div className="relative w-full h-full">
       <div ref={mapContainer} className="w-full h-full" />
+      
+      {/* Draw Field Button */}
+      {!isDrawing && user && (
+        <div className="absolute top-3 right-11 z-10">
+          <Button
+            onClick={startDrawing}
+            className="bg-green-600 hover:bg-green-700 text-white shadow-lg"
+          >
+            <Edit3 className="h-4 w-4 mr-2" />
+            Draw Field
+          </Button>
+        </div>
+      )}
+
+      {/* Drawing Controls */}
+      {isDrawing && (
+        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 w-80">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-gray-900">Draw Field Boundary</h3>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={cancelDrawing}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          
+          <p className="text-sm text-gray-600 mb-4">
+            Click on the map to draw your field boundary. Double-click to finish.
+          </p>
+
+          {drawnPolygon && (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Field Name
+                </label>
+                <Input
+                  type="text"
+                  placeholder="e.g., North Field, Quarter Section 12"
+                  value={fieldName}
+                  onChange={(e) => setFieldName(e.target.value)}
+                  className="w-full text-gray-900"
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  onClick={saveField}
+                  disabled={isSaving || !fieldName.trim()}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {isSaving ? (
+                    <>Saving...</>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Field
+                    </>
+                  )}
+                </Button>
+                <Button
+                  onClick={cancelDrawing}
+                  variant="outline"
+                  disabled={isSaving}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       
       {/* Search Box - Centered at top */}
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-96">
