@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, MapPin, Trash2 } from 'lucide-react';
+import { Plus, MapPin, Trash2, Edit } from 'lucide-react';
 
 interface Field {
   id: number;
@@ -173,20 +173,29 @@ export default function FieldsPage() {
                       </div>
                     )}
                   </div>
-                  <Button
-                    variant="outline"
-                    className="w-full mt-4"
-                    onClick={() => {
-                      if (field.center) {
-                        router.push(`/map?center=${field.center[0]},${field.center[1]}&zoom=14`);
-                      } else {
-                        router.push('/map');
-                      }
-                    }}
-                  >
-                    <MapPin className="h-4 w-4 mr-2" />
-                    View on Map
-                  </Button>
+                  <div className="flex gap-2 mt-4">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => router.push(`/fields/${field.id}`)}
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit & History
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        if (field.center) {
+                          router.push(`/map?center=${field.center[0]},${field.center[1]}&zoom=14`);
+                        } else {
+                          router.push('/map');
+                        }
+                      }}
+                    >
+                      <MapPin className="h-4 w-4 mr-2" />
+                      Map
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

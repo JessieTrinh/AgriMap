@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSearchParams } from 'next/navigation';
+import CropHistoryInput, { CropEntry } from '@/components/CropHistoryInput';
 
 // Debounce hook
 function useDebounce<T>(value: T, delay: number): T {
@@ -43,6 +44,7 @@ const DiseaseMap: React.FC = () => {
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawnPolygon, setDrawnPolygon] = useState<any>(null);
   const [fieldName, setFieldName] = useState('');
+  const [cropHistory, setCropHistory] = useState<CropEntry[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const { user } = useAuth();
   const searchParams = useSearchParams();
@@ -172,6 +174,7 @@ const DiseaseMap: React.FC = () => {
       setIsDrawing(true);
       setDrawnPolygon(null);
       setFieldName('');
+      setCropHistory([]);
     }
   };
 
@@ -183,11 +186,19 @@ const DiseaseMap: React.FC = () => {
     setIsDrawing(false);
     setDrawnPolygon(null);
     setFieldName('');
+    setCropHistory([]);
   };
 
   const saveField = async () => {
     if (!drawnPolygon || !fieldName.trim()) {
       alert('Please draw a field boundary and enter a name');
+      return;
+    }
+
+    // Validate crop history entries
+    const validCrops = cropHistory.filter(c => c.crop_type && c.year);
+    if (cropHistory.length > 0 && validCrops.length === 0) {
+      alert('Please complete crop type and year for all crop entries');
       return;
     }
 
@@ -199,6 +210,7 @@ const DiseaseMap: React.FC = () => {
         return;
       }
 
+      // Save field
       const response = await fetch('http://localhost:8000/api/fields/', {
         method: 'POST',
         headers: {
@@ -217,12 +229,35 @@ const DiseaseMap: React.FC = () => {
       }
 
       const savedField = await response.json();
+      const fieldId = savedField.id;
+
+      // Save crop history if provided
+      if (validCrops.length > 0) {
+        for (const crop of validCrops) {
+          const cropResponse = await fetch(`http://localhost:8000/api/fields/${fieldId}/add-crop/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              ...crop,
+              field: fieldId
+            })
+          });
+
+          if (!cropResponse.ok) {
+            console.error('Failed to save crop history entry');
+          }
+        }
+      }
+
       alert(`Field "${fieldName}" saved successfully!`);
       
       // Reset drawing state
       cancelDrawing();
       
-      // Optionally reload fields to display them on the map
+      // Reload fields to display them on the map
       loadUserFields();
     } catch (error) {
       console.error('Error saving field:', error);
@@ -405,7 +440,7 @@ const DiseaseMap: React.FC = () => {
 
       {/* Drawing Controls */}
       {isDrawing && (
-        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 w-80">
+        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 w-96 max-h-[90vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-gray-900">Draw Field Boundary</h3>
             <Button
@@ -422,10 +457,10 @@ const DiseaseMap: React.FC = () => {
           </p>
 
           {drawnPolygon && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-white mb-1">
-                  Field Name
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Field Name *
                 </label>
                 <Input
                   type="text"
@@ -436,7 +471,13 @@ const DiseaseMap: React.FC = () => {
                 />
               </div>
 
-              <div className="flex gap-2">
+              <CropHistoryInput 
+                crops={cropHistory}
+                onChange={setCropHistory}
+                isNewField={true}
+              />
+
+              <div className="flex gap-2 pt-2">
                 <Button
                   onClick={saveField}
                   disabled={isSaving || !fieldName.trim()}
