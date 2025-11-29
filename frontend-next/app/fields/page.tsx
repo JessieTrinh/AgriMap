@@ -14,6 +14,7 @@ interface Field {
   created_at: string;
   district_name: string | null;
   soil_zone_name: string | null;
+  center: [number, number] | null;
 }
 
 export default function FieldsPage() {
@@ -175,7 +176,13 @@ export default function FieldsPage() {
                   <Button
                     variant="outline"
                     className="w-full mt-4"
-                    onClick={() => router.push('/map')}
+                    onClick={() => {
+                      if (field.center) {
+                        router.push(`/map?center=${field.center[0]},${field.center[1]}&zoom=14`);
+                      } else {
+                        router.push('/map');
+                      }
+                    }}
                   >
                     <MapPin className="h-4 w-4 mr-2" />
                     View on Map

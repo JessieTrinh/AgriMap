@@ -7,6 +7,7 @@ import { Search, Edit3, Save, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSearchParams } from 'next/navigation';
 
 // Debounce hook
 function useDebounce<T>(value: T, delay: number): T {
@@ -44,6 +45,7 @@ const DiseaseMap: React.FC = () => {
   const [fieldName, setFieldName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const { user } = useAuth();
+  const searchParams = useSearchParams();
 
   const handleDrawCreate = useCallback((e: any) => {
     const feature = e.features[0];
@@ -63,11 +65,34 @@ const DiseaseMap: React.FC = () => {
     }
     mapboxgl.accessToken = mapboxToken;
     const mapStyles = 'mapbox://styles/mapbox/satellite-streets-v12';
+    
+    // Check for center and zoom from URL params
+    const centerParam = searchParams.get('center');
+    const zoomParam = searchParams.get('zoom');
+    
+    let initialCenter: [number, number] = [-106.0, 52.0];
+    let initialZoom = 5;
+    
+    if (centerParam) {
+      const [lng, lat] = centerParam.split(',').map(Number);
+      // Validate coordinates: lng between -180 and 180, lat between -90 and 90
+      if (!isNaN(lng) && !isNaN(lat) && lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90) {
+        initialCenter = [lng, lat];
+      }
+    }
+    
+    if (zoomParam) {
+      const zoom = Number(zoomParam);
+      if (!isNaN(zoom) && zoom >= 0 && zoom <= 22) {
+        initialZoom = zoom;
+      }
+    }
+    
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: mapStyles,
-      center: [-106.0, 52.0],
-      zoom: 5,
+      center: initialCenter,
+      zoom: initialZoom,
     });
 
     map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
@@ -135,7 +160,7 @@ const DiseaseMap: React.FC = () => {
       searchMarker.current?.remove();
       map.current?.remove(); 
     };
-  }, [mapboxToken, handleDrawCreate, handleDrawUpdate]);
+  }, [mapboxToken, handleDrawCreate, handleDrawUpdate, searchParams]);
 
   const startDrawing = () => {
     if (!user) {
@@ -399,7 +424,7 @@ const DiseaseMap: React.FC = () => {
           {drawnPolygon && (
             <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-white mb-1">
                   Field Name
                 </label>
                 <Input
