@@ -15,6 +15,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include((router.urls, 'api'))),
     path('api/users/', include('users.urls')),  # User authentication endpoints
+    path('api/fields/', include('fields.urls')),  # Field crop history endpoints
     path('api/layers/soil-zones/', LayersView.as_view({'get': 'soil_zones'})),
     path('api/layers/crop-districts/', LayersView.as_view({'get': 'crop_districts'})),
     path('api/layers/ndvi/', LayersView.as_view({'get': 'ndvi'})),
