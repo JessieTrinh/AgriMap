@@ -548,9 +548,9 @@ const DiseaseMap: React.FC<DiseaseMapProps> = ({ apiKey, selectedDiseases = [], 
       <div ref={mapContainer} className="absolute inset-0" />
       
       {/* Map Controls Panel */}
-      <Card className="absolute bottom-2 left-1 z-40 bg-card/95 backdrop-blur-sm p-4 space-y-4 w-64 shadow-lg">
+      <Card className="absolute bottom-2 left-1 z-40 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 p-4 space-y-4 w-64 shadow-lg">
         <div className="space-y-2">
-          <Label htmlFor="style-select" className="text-sm font-semibold">Map Style</Label>
+          <Label htmlFor="style-select" className="text-sm font-semibold text-white">Map Style</Label>
           <Select value={currentStyle} onValueChange={handleStyleChange}>
             <SelectTrigger id="style-select" className="w-full">
               <SelectValue placeholder="Select style" />
@@ -566,7 +566,7 @@ const DiseaseMap: React.FC<DiseaseMapProps> = ({ apiKey, selectedDiseases = [], 
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="projection-select" className="text-sm font-semibold">Projection</Label>
+          <Label htmlFor="projection-select" className="text-sm font-semibold text-white">Projection</Label>
           <Select value={currentProjection} onValueChange={(value) => handleProjectionChange(value as MapProjection)}>
             <SelectTrigger id="projection-select" className="w-full">
               <SelectValue placeholder="Select projection" />
@@ -579,7 +579,7 @@ const DiseaseMap: React.FC<DiseaseMapProps> = ({ apiKey, selectedDiseases = [], 
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm font-semibold">Layers</Label>
+          <Label className="text-sm font-semibold text-white">Layers</Label>
           <div className="flex gap-2">
             {/* Disease Filter */}
             <Popover>
