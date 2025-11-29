@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 26% 6%;
+    --foreground: 120 10% 95%;
+
+    --card: 220 22% 10%;
+    --card-foreground: 120 10% 95%;
+
+    --popover: 220 22% 10%;
+    --popover-foreground: 120 10% 95%;
+
+    --primary: 142 76% 36%;
+    --primary-foreground: 120 10% 95%;
+
+    --secondary: 220 20% 16%;
+    --secondary-foreground: 120 10% 95%;
+
+    --muted: 220 20% 16%;
+    --muted-foreground: 120 8% 65%;
+
+    --accent: 142 50% 45%;
+    --accent-foreground: 120 10% 95%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 120 10% 95%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 220 26% 6%;
+
+    --disease-blight: 45 100% 51%;
+    --disease-rust: 16 90% 48%;
+    --disease-wilt: 340 75% 55%;
+    --disease-virus: 280 65% 60%;
+
+    --border: 220 20% 20%;
+    --input: 220 20% 20%;
+    --ring: 142 76% 36%;
+
+    --radius: 0.75rem;
+  }
+
+  body {
+    @apply antialiased;
+  }
+}
+
+html, body, #__next { 
+  height: 100%; 
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.2; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+
+.delay-1000 {
+  animation-delay: 1s;
+}
