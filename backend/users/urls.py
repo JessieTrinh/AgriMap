@@ -1,25 +1,21 @@
-from django.urls import path
+from django.urls import path, include
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from django.contrib.auth.models import User
-
-
-@api_view(['POST'])
-def signup(request):
-    username = request.data.get('username')
-    password = request.data.get('password')
-    email = request.data.get('email', '')
-    if not username or not password:
-        return Response({'detail': 'username and password required'}, status=400)
-    if User.objects.filter(username=username).exists():
-        return Response({'detail': 'username exists'}, status=400)
-    user = User.objects.create_user(username=username, password=password, email=email)
-    return Response({'id': user.id, 'username': user.username})
-
+from .views import RegisterView, UserDetailView, current_user, google_login
 
 urlpatterns = [
-    path('signup/', signup),
-    path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    # Registration & Authentication
+    path('register/', RegisterView.as_view(), name='register'),
+    path('login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    
+    # Google OAuth
+    path('google/login/', google_login, name='google_login'),
+    
+    # User Profile
+    path('me/', current_user, name='current_user'),
+    path('profile/', UserDetailView.as_view(), name='user_profile'),
+    
+    # dj-rest-auth endpoints
+    path('auth/', include('dj_rest_auth.urls')),
+    path('auth/registration/', include('dj_rest_auth.registration.urls')),
 ]

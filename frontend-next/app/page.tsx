@@ -1,6 +1,7 @@
 "use client";
 import Link from 'next/link';
 import { MapPin, CloudRain, Thermometer, Bug, Leaf, TrendingUp, AlertTriangle, BarChart3, Wheat, ChevronRight } from 'lucide-react';
+import UserMenu from '@/components/UserMenu';
 
 export default function LandingPage() {
   const features = [
@@ -58,7 +59,7 @@ export default function LandingPage() {
                 Saskatchewan
               </span>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-6">
               <Link href="/map" className="text-slate-300 hover:text-white transition-colors">
                 Map
               </Link>
@@ -68,6 +69,7 @@ export default function LandingPage() {
               <Link href="/crop-rotation" className="text-slate-300 hover:text-white transition-colors">
                 Crop Rotation
               </Link>
+              <UserMenu />
             </div>
           </div>
         </nav>
