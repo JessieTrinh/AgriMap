@@ -83,8 +83,7 @@ export default function FieldsScreen({ navigation }: any) {
         <TouchableOpacity
           style={styles.actionButton}
           onPress={() => {
-            // TODO: Navigate to field detail
-            Alert.alert('Coming Soon', 'Field detail screen');
+            navigation.navigate('FieldDetail', { fieldId: item.id });
           }}
         >
           <Ionicons name="create-outline" size={20} color="#16a34a" />
