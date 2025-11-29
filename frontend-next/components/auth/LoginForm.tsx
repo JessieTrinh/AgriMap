@@ -6,8 +6,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function LoginForm() {
   const router = useRouter();
@@ -33,21 +31,21 @@ export default function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle>Login</CardTitle>
-        <CardDescription>Enter your credentials to access your account</CardDescription>
-      </CardHeader>
+    <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6 hover:border-slate-600 transition-all hover:scale-105 shadow-xl">
+      <div className="mb-6">
+        <h2 className="text-2xl font-semibold text-white mb-2">Sign In</h2>
+        <p className="text-slate-400">Enter your credentials to access your account</p>
+      </div>
       <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+        <div className="space-y-4">
           {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
+            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+              <p className="text-red-400 text-sm">{error}</p>
+            </div>
           )}
           
           <div className="space-y-2">
-            <Label htmlFor="username">Username or Email</Label>
+            <Label htmlFor="username" className="text-slate-300 font-medium">Username or Email</Label>
             <Input
               id="username"
               type="text"
@@ -55,11 +53,12 @@ export default function LoginForm() {
               onChange={(e) => setUsername(e.target.value)}
               required
               disabled={loading}
+              className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-green-500 focus:ring-green-500/20 transition-all hover:border-slate-500"
             />
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password" className="text-slate-300 font-medium">Password</Label>
             <Input
               id="password"
               type="password"
@@ -67,24 +66,30 @@ export default function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               disabled={loading}
+              className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-green-500 focus:ring-green-500/20 transition-all hover:border-slate-500"
             />
           </div>
-        </CardContent>
+        </div>
         
-        <CardFooter className="flex flex-col space-y-2">
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
+        <div className="flex flex-col space-y-3 mt-6">
+          <Button 
+            type="submit" 
+            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-3 rounded-lg shadow-xl hover:shadow-green-500/50 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100" 
+            disabled={loading}
+          >
+            {loading ? 'Signing in...' : 'Sign In'}
           </Button>
           <Button
             type="button"
-            variant="link"
+            variant="ghost"
             onClick={() => router.push('/auth/signup')}
             disabled={loading}
+            className="text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all"
           >
             Don't have an account? Sign up
           </Button>
-        </CardFooter>
+        </div>
       </form>
-    </Card>
+    </div>
   );
 }
