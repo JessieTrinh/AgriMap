@@ -561,26 +561,27 @@ const DiseaseMap: React.FC = () => {
 
       {/* Drawing Controls */}
       {isDrawing && (
-        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 w-96 max-h-[90vh] overflow-y-auto">
+        <div className="absolute top-4 right-4 z-10 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 rounded-lg shadow-lg p-4 w-96 max-h-[90vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-gray-900">Draw Field Boundary</h3>
+            <h3 className="font-semibold text-white">Draw Field Boundary</h3>
             <Button
               size="sm"
               variant="ghost"
               onClick={cancelDrawing}
+              className="text-white hover:bg-white/20"
             >
               <X className="h-4 w-4" />
             </Button>
           </div>
           
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-200 mb-4">
             Click on the map to draw your field boundary. Double-click to finish.
           </p>
 
           {drawnPolygon && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-white mb-1">
                   Field Name *
                 </label>
                 <Input
@@ -588,7 +589,7 @@ const DiseaseMap: React.FC = () => {
                   placeholder="e.g., North Field, Quarter Section 12"
                   value={fieldName}
                   onChange={(e) => setFieldName(e.target.value)}
-                  className="w-full text-gray-900"
+                  className="w-full bg-white/90 text-gray-900 placeholder:text-gray-500"
                 />
               </div>
 
@@ -617,6 +618,7 @@ const DiseaseMap: React.FC = () => {
                   onClick={cancelDrawing}
                   variant="outline"
                   disabled={isSaving}
+                  className="bg-white/20 text-white border-gray-400/50 hover:bg-white/30"
                 >
                   Cancel
                 </Button>

@@ -197,23 +197,23 @@ export default function FieldDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label htmlFor="fieldName">Field Name</Label>
+                <Label htmlFor="fieldName" className="text-sm font-medium text-gray-700">Field Name</Label>
                 <Input
                   id="fieldName"
                   value={fieldName}
                   onChange={(e) => setFieldName(e.target.value)}
-                  className="text-gray-900"
+                  className="text-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-600">Size:</span>
-                  <p className="font-medium">{field.size_ha?.toFixed(2) || 'N/A'} ha</p>
+                  <Label className="text-sm font-medium text-gray-700">Size</Label>
+                  <p className="font-medium text-white">{field.size_ha?.toFixed(2) || 'N/A'} ha</p>
                 </div>
                 <div>
-                  <span className="text-gray-600">Created:</span>
-                  <p className="font-medium">
+                  <Label className="text-sm font-medium text-gray-700">Created</Label>
+                  <p className="font-medium text-white">
                     {new Date(field.created_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -259,7 +259,7 @@ export default function FieldDetailPage() {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <Calendar className="h-3 w-3 text-gray-500" />
-                            <span className="font-semibold text-sm">
+                            <span className="font-semibold text-sm text-gray-500">
                               {crop.crop_type_display}
                             </span>
                             <span className="text-xs text-gray-500">({crop.year})</span>
