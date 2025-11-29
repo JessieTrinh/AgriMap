@@ -6,6 +6,9 @@ import '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css';
 import { Search, Edit3, Save, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSearchParams } from 'next/navigation';
 import CropHistoryInput, { CropEntry } from '@/components/CropHistoryInput';
@@ -40,6 +43,29 @@ const DiseaseMap: React.FC = () => {
   const searchMarker = useRef<mapboxgl.Marker | null>(null);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
   
+  // Projection switching
+  type MapProjection = 'globe' | 'mercator';
+  const [currentProjection, setCurrentProjection] = useState<MapProjection>(() => {
+    if (typeof window !== 'undefined') return (localStorage.getItem('mapProjection') as MapProjection) || 'globe';
+    return 'globe';
+  });
+
+  // Style switching
+  type MapStyle = { id: string; name: string; url: string };
+  const mapStylesList: MapStyle[] = [
+    { id: 'satellite', name: 'Satellite', url: 'mapbox://styles/mapbox/satellite-streets-v12' },
+    { id: 'streets', name: 'Streets', url: 'mapbox://styles/mapbox/streets-v12' },
+    { id: 'outdoors', name: 'Outdoors', url: 'mapbox://styles/mapbox/outdoors-v12' },
+    { id: 'light', name: 'Light', url: 'mapbox://styles/mapbox/light-v11' },
+    { id: 'dark', name: 'Dark', url: 'mapbox://styles/mapbox/dark-v11' },
+    { id: 'navigation-day', name: 'Navigation Day', url: 'mapbox://styles/mapbox/navigation-day-v1' },
+    { id: 'navigation-night', name: 'Navigation Night', url: 'mapbox://styles/mapbox/navigation-night-v1' },
+  ];
+  const [currentStyle, setCurrentStyle] = useState<string>(() => {
+    if (typeof window !== 'undefined') return localStorage.getItem('mapStyle') || 'satellite';
+    return 'satellite';
+  });
+
   // Drawing states
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawnPolygon, setDrawnPolygon] = useState<any>(null);
@@ -66,7 +92,7 @@ const DiseaseMap: React.FC = () => {
       return;
     }
     mapboxgl.accessToken = mapboxToken;
-    const mapStyles = 'mapbox://styles/mapbox/satellite-streets-v12';
+    const selectedStyleUrl = mapStylesList.find(s => s.id === currentStyle)?.url || mapStylesList[0].url;
     
     // Check for center and zoom from URL params
     const centerParam = searchParams.get('center');
@@ -92,9 +118,10 @@ const DiseaseMap: React.FC = () => {
     
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: mapStyles,
+      style: selectedStyleUrl,
       center: initialCenter,
       zoom: initialZoom,
+      projection: currentProjection as any,
     });
 
     map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
@@ -163,6 +190,100 @@ const DiseaseMap: React.FC = () => {
       map.current?.remove(); 
     };
   }, [mapboxToken, handleDrawCreate, handleDrawUpdate, searchParams]);
+
+  const handleProjectionChange = (projection: MapProjection) => {
+    setCurrentProjection(projection);
+    if (typeof window !== 'undefined') localStorage.setItem('mapProjection', projection);
+    if (map.current) {
+      map.current.setProjection(projection as any);
+    }
+  };
+
+  const handleStyleChange = (styleId: string) => {
+    setCurrentStyle(styleId);
+    if (typeof window !== 'undefined') localStorage.setItem('mapStyle', styleId);
+    const styleUrl = mapStylesList.find(s => s.id === styleId)?.url;
+    if (map.current && styleUrl) {
+      // Completely reinitialize to avoid GL state issues
+      const currentCenter = map.current.getCenter();
+      const currentZoom = map.current.getZoom();
+      const drawFeatures = draw.current ? draw.current.getAll() : null;
+      
+      // Clean up existing map
+      if (draw.current) {
+        try { map.current.removeControl(draw.current); } catch (e) { /* ignore */ }
+      }
+      map.current.remove();
+      
+      // Recreate map with new style
+      if (mapContainer.current) {
+        mapboxgl.accessToken = mapboxToken;
+        map.current = new mapboxgl.Map({
+          container: mapContainer.current,
+          style: styleUrl,
+          center: currentCenter,
+          zoom: currentZoom,
+          projection: currentProjection as any,
+        });
+
+        map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+        // Reinitialize Draw
+        draw.current = new MapboxDraw({
+          displayControlsDefault: false,
+          controls: {},
+          styles: [
+            {
+              'id': 'gl-draw-polygon-fill',
+              'type': 'fill',
+              'filter': ['all', ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']],
+              'paint': { 'fill-color': '#3b82f6', 'fill-opacity': 0.2 }
+            },
+            {
+              'id': 'gl-draw-polygon-stroke-active',
+              'type': 'line',
+              'filter': ['all', ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']],
+              'paint': { 'line-color': '#3b82f6', 'line-width': 3 }
+            },
+            {
+              'id': 'gl-draw-polygon-and-line-vertex-active',
+              'type': 'circle',
+              'filter': ['all', ['==', 'meta', 'vertex'], ['==', '$type', 'Point']],
+              'paint': { 'circle-radius': 6, 'circle-color': '#3b82f6' }
+            }
+          ]
+        });
+        map.current.addControl(draw.current);
+
+        // Restore draw features
+        if (drawFeatures && drawFeatures.features && drawFeatures.features.length > 0) {
+          map.current.once('load', () => {
+            try {
+              draw.current?.set(drawFeatures);
+            } catch (e) { /* ignore */ }
+          });
+        }
+
+        // Re-attach event handlers
+        map.current.on('draw.create', handleDrawCreate);
+        map.current.on('draw.update', handleDrawUpdate);
+
+        // Re-add layers
+        map.current.on('load', () => {
+          const diseaseData = { type: 'FeatureCollection' as const, features: [] };
+          map.current?.addSource('diseases', { type: 'geojson', data: diseaseData });
+          map.current?.addLayer({ id: 'disease-heat', type: 'heatmap', source: 'diseases', paint: { 'heatmap-radius': 50 } });
+
+          const tileUrl = process.env.NEXT_PUBLIC_NDVI_TILE_URL || 'https://tiles.example.com/ndvi/{z}/{x}/{y}.png';
+          map.current?.addSource('ndvi-tiles', { type: 'raster', tiles: [tileUrl], tileSize: 256 });
+          map.current?.addLayer({ id: 'ndvi', type: 'raster', source: 'ndvi-tiles', paint: { 'raster-opacity': 0.7 } });
+          
+          // Reload user fields if authenticated
+          if (user) loadUserFields();
+        });
+      }
+    }
+  };
 
   const startDrawing = () => {
     if (!user) {
@@ -440,26 +561,27 @@ const DiseaseMap: React.FC = () => {
 
       {/* Drawing Controls */}
       {isDrawing && (
-        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 w-96 max-h-[90vh] overflow-y-auto">
+        <div className="absolute top-4 right-4 z-10 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 rounded-lg shadow-lg p-4 w-96 max-h-[90vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-gray-900">Draw Field Boundary</h3>
+            <h3 className="font-semibold text-white">Draw Field Boundary</h3>
             <Button
               size="sm"
               variant="ghost"
               onClick={cancelDrawing}
+              className="text-white hover:bg-white/20"
             >
               <X className="h-4 w-4" />
             </Button>
           </div>
           
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-gray-200 mb-4">
             Click on the map to draw your field boundary. Double-click to finish.
           </p>
 
           {drawnPolygon && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-white mb-1">
                   Field Name *
                 </label>
                 <Input
@@ -467,7 +589,7 @@ const DiseaseMap: React.FC = () => {
                   placeholder="e.g., North Field, Quarter Section 12"
                   value={fieldName}
                   onChange={(e) => setFieldName(e.target.value)}
-                  className="w-full text-gray-900"
+                  className="w-full bg-white/90 text-gray-900 placeholder:text-gray-500"
                 />
               </div>
 
@@ -496,6 +618,7 @@ const DiseaseMap: React.FC = () => {
                   onClick={cancelDrawing}
                   variant="outline"
                   disabled={isSaving}
+                  className="bg-white/20 text-white border-gray-400/50 hover:bg-white/30"
                 >
                   Cancel
                 </Button>
@@ -508,41 +631,72 @@ const DiseaseMap: React.FC = () => {
       {/* Search Box - Centered at top */}
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-96">
         <div className="relative">
-          <div className="flex gap-2 bg-white rounded-lg shadow-lg p-2">
+          <div className="flex gap-2 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 rounded-lg shadow-lg p-2">
             <Input
               type="text"
               placeholder="Search for a place..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyPress}
-              className="flex-1 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-gray-500"
+              className="flex-1 border-gray-300 focus:border-blue-500 focus:ring-blue-500 bg-white/90 text-gray-900 placeholder:text-gray-500"
             />
             <Button 
               size="icon"
               variant="ghost"
               className={isSearching ? 'animate-pulse' : ''}
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4 text-white" />
             </Button>
           </div>
           
           {/* Search Results Dropdown */}
           {searchResults.length > 0 && (
-            <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg max-h-64 overflow-y-auto">
+            <div className="absolute top-full mt-2 w-full bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 rounded-lg shadow-lg max-h-64 overflow-y-auto">
               {searchResults.map((result, index) => (
                 <button
                   key={index}
                   onClick={() => handleSelectResult(result)}
-                  className="w-full text-left px-4 py-3 hover:bg-gray-100 border-b last:border-b-0 transition-colors"
+                  className="w-full text-left px-4 py-3 hover:bg-white/20 border-b border-gray-400/30 last:border-b-0 transition-colors text-white"
                 >
                   <div className="font-medium text-sm">{result.text}</div>
-                  <div className="text-xs text-gray-500">{result.place_name}</div>
+                  <div className="text-xs text-gray-300">{result.place_name}</div>
                 </button>
               ))}
             </div>
           )}
         </div>
       </div>
+
+      {/* Map Controls - bottom left */}
+      <Card className="absolute bottom-2 left-1 z-10 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 p-3 space-y-4 w-64 shadow-lg">
+        <div className="space-y-2">
+          <Label htmlFor="style-select" className="text-sm font-semibold text-white">Map Style</Label>
+          <Select value={currentStyle} onValueChange={handleStyleChange}>
+            <SelectTrigger id="style-select" className="w-full">
+              <SelectValue placeholder="Select style" />
+            </SelectTrigger>
+            <SelectContent>
+              {mapStylesList.map((style) => (
+                <SelectItem key={style.id} value={style.id}>
+                  {style.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="projection-select" className="text-sm font-semibold text-white">Projection</Label>
+          <Select value={currentProjection} onValueChange={(value) => handleProjectionChange(value as MapProjection)}>
+            <SelectTrigger id="projection-select" className="w-full">
+              <SelectValue placeholder="Select projection" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="globe">Globe</SelectItem>
+              <SelectItem value="mercator">Mercator</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </Card>
     </div>
   );
 };

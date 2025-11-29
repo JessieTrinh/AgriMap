@@ -69,7 +69,7 @@ export default function CropHistoryInput({ crops, onChange, isNewField = false }
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium text-gray-700">
+        <Label className="text-sm font-medium text-white">
           {isNewField ? 'Current Crop (Optional)' : 'Crop History'}
         </Label>
         <Button
@@ -77,7 +77,7 @@ export default function CropHistoryInput({ crops, onChange, isNewField = false }
           size="sm"
           variant="outline"
           onClick={addCrop}
-          className="text-xs"
+          className="text-xs bg-white/20 text-white border-gray-400/50 hover:bg-white/30"
         >
           <Plus className="h-3 w-3 mr-1" />
           Add {crops.length > 0 && 'Another'}
@@ -85,23 +85,23 @@ export default function CropHistoryInput({ crops, onChange, isNewField = false }
       </div>
 
       {crops.length === 0 && isNewField && (
-        <p className="text-xs text-gray-500 italic">
+        <p className="text-xs text-gray-200 italic">
           Add crop history to help with rotation planning
         </p>
       )}
 
       <div className="space-y-2 max-h-60 overflow-y-auto">
         {crops.map((crop, index) => (
-          <div key={index} className="border rounded-lg p-3 bg-gray-50 space-y-2">
+          <div key={index} className="border border-gray-400/50 rounded-lg p-3 bg-white/10 backdrop-blur-sm space-y-2">
             <div className="flex items-start gap-2">
               <div className="flex-1 grid grid-cols-2 gap-2">
                 <div>
-                  <Label className="text-xs text-gray-600">Crop Type *</Label>
+                  <Label className="text-xs text-gray-200">Crop Type *</Label>
                   <Select
                     value={crop.crop_type}
                     onValueChange={(value) => updateCrop(index, 'crop_type', value)}
                   >
-                    <SelectTrigger className="h-8 text-sm">
+                    <SelectTrigger className="h-8 text-sm bg-white/90 text-gray-900">
                       <SelectValue placeholder="Select crop" />
                     </SelectTrigger>
                     <SelectContent>
@@ -115,14 +115,14 @@ export default function CropHistoryInput({ crops, onChange, isNewField = false }
                 </div>
 
                 <div>
-                  <Label className="text-xs text-gray-600">Year *</Label>
+                  <Label className="text-xs text-gray-200">Year *</Label>
                   <Input
                     type="number"
                     value={crop.year}
                     onChange={(e) => updateCrop(index, 'year', parseInt(e.target.value))}
                     min={1900}
                     max={currentYear + 1}
-                    className="h-8 text-sm text-gray-900"
+                    className="h-8 text-sm bg-white/90 text-gray-900"
                   />
                 </div>
               </div>
@@ -132,7 +132,7 @@ export default function CropHistoryInput({ crops, onChange, isNewField = false }
                 size="sm"
                 variant="ghost"
                 onClick={() => removeCrop(index)}
-                className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/20"
               >
                 <Trash2 className="h-3 w-3" />
               </Button>
@@ -140,46 +140,46 @@ export default function CropHistoryInput({ crops, onChange, isNewField = false }
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-xs text-gray-600">Planting Date</Label>
+                <Label className="text-xs text-gray-200">Planting Date</Label>
                 <Input
                   type="date"
                   value={crop.planting_date || ''}
                   onChange={(e) => updateCrop(index, 'planting_date', e.target.value)}
-                  className="h-8 text-sm text-gray-900"
+                  className="h-8 text-sm bg-white/90 text-gray-900"
                 />
               </div>
 
               <div>
-                <Label className="text-xs text-gray-600">Harvest Date</Label>
+                <Label className="text-xs text-gray-200">Harvest Date</Label>
                 <Input
                   type="date"
                   value={crop.harvest_date || ''}
                   onChange={(e) => updateCrop(index, 'harvest_date', e.target.value)}
-                  className="h-8 text-sm text-gray-900"
+                  className="h-8 text-sm bg-white/90 text-gray-900"
                 />
               </div>
             </div>
 
             <div>
-              <Label className="text-xs text-gray-600">Yield (bu/ac or t/ha)</Label>
+              <Label className="text-xs text-gray-200">Yield (bu/ac or t/ha)</Label>
               <Input
                 type="number"
                 step="0.01"
                 value={crop.yield_amount || ''}
                 onChange={(e) => updateCrop(index, 'yield_amount', parseFloat(e.target.value))}
                 placeholder="Optional"
-                className="h-8 text-sm text-gray-900"
+                className="h-8 text-sm bg-white/90 text-gray-900 placeholder:text-gray-500"
               />
             </div>
 
             <div>
-              <Label className="text-xs text-gray-600">Notes</Label>
+              <Label className="text-xs text-gray-200">Notes</Label>
               <Input
                 type="text"
                 value={crop.notes || ''}
                 onChange={(e) => updateCrop(index, 'notes', e.target.value)}
                 placeholder="Optional notes..."
-                className="h-8 text-sm text-gray-900"
+                className="h-8 text-sm bg-white/90 text-gray-900 placeholder:text-gray-500"
               />
             </div>
           </div>

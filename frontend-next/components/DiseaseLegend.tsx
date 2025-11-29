@@ -21,35 +21,35 @@ const DiseaseLegend: React.FC<{ selectedWeather?: string[] }> = ({ selectedWeath
   ];
 
   return (
-    <Card className="absolute bottom-6 right-6 z-10 p-4 bg-card/95 backdrop-blur-sm border-border shadow-2xl">
+    <Card className="absolute bottom-6 right-6 z-10 p-4 bg-gray-500/30 backdrop-blur-sm border border-gray-400/50 shadow-2xl">
       {selectedWeather.length > 0 && (
         <div className="mb-3">
-          <h4 className="text-xs font-semibold mb-2 text-foreground">Weather Heatmap Legend</h4>
+          <h4 className="text-xs font-semibold mb-2 text-white">Weather Heatmap Legend</h4>
           <div className="space-y-2">
             {weatherLegend
               .filter((w) => selectedWeather.includes(w.id))
               .map((w) => (
                 <div key={w.id} className="flex items-center gap-3">
                   <div className={`w-8 h-3 rounded ${w.color} shadow-sm`} />
-                  <span className="text-sm text-muted-foreground">{w.label}</span>
+                  <span className="text-sm text-gray-200">{w.label}</span>
                 </div>
               ))}
           </div>
-          <div className="my-2 border-t border-border" />
+          <div className="my-2 border-t border-gray-400/50" />
         </div>
       )}
 
-      <h3 className="text-sm font-bold mb-3 text-foreground">Disease Heatmap Legend</h3>
+      <h3 className="text-sm font-bold mb-3 text-white">Disease Heatmap Legend</h3>
       <div className="space-y-2">
         {legendItems.map((item) => (
           <div key={item.label} className="flex items-center gap-3">
             <div className={`w-8 h-3 rounded ${item.color} shadow-sm`} />
-            <span className="text-sm text-muted-foreground">{item.label}</span>
+            <span className="text-sm text-gray-200">{item.label}</span>
           </div>
         ))}
       </div>
-      <div className="mt-4 pt-3 border-t border-border">
-        <div className="text-xs text-muted-foreground">
+      <div className="mt-4 pt-3 border-t border-gray-400/50">
+        <div className="text-xs text-gray-200">
           <p className="font-medium mb-1">Intensity Scale</p>
           <div className="flex items-center gap-2">
             <span>Low</span>

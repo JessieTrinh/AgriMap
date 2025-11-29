@@ -193,7 +193,7 @@ export default function LandingPage() {
               <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-600 rounded-lg flex items-center justify-center">
                 <Wheat className="w-5 h-5 text-white" />
               </div>
-              <span className="text-white font-semibold">AgriMap Saskatchewan</span>
+              <span className="text-white font-semibold">AgriMap</span>
             </div>
             <div className="text-slate-400 text-sm">
               © 2025 AgriMap. Turning crop data into actionable intelligence.
